@@ -59,7 +59,8 @@ Scoring guidance:
 
 
 async def run_synthesiser(company: str, legal_result: dict | None,
-                          finance_result: dict | None, dev_result: dict | None) -> dict:
+                          finance_result: dict | None, dev_result: dict | None,
+                          mca_result: dict | None = None) -> dict:
     """
     Synthesise all agent outputs into a final report.
     """
@@ -71,10 +72,11 @@ async def run_synthesiser(company: str, legal_result: dict | None,
         legal_str = json.dumps(legal_result, indent=2) if legal_result else "No legal analysis performed (no contract provided)"
         finance_str = json.dumps(finance_result, indent=2) if finance_result else "No financial analysis available"
         dev_str = json.dumps(dev_result, indent=2) if dev_result else "No engineering analysis performed (no GitHub org provided)"
+        mca_str = json.dumps(mca_result, indent=2) if mca_result else "No Indian MCA corporate data available"
 
         prompt = SYNTHESIS_PROMPT.format(
             company=company,
-            legal_result=legal_str,
+            legal_result=f"{legal_str}\n\n=== MCA / ROC CORPORATE INTELLIGENCE ===\n{mca_str}",
             finance_result=finance_str,
             dev_result=dev_str
         )
@@ -100,18 +102,21 @@ async def run_synthesiser(company: str, legal_result: dict | None,
         result.setdefault("engineering_summary", {"eng_score": 0, "highlights": []})
         result.setdefault("red_flags", [])
         result.setdefault("green_flags", [])
+        result["mca_summary"] = mca_result
         result["generated_at"] = datetime.utcnow().isoformat() + "Z"
 
         # Clamp overall score
         result["overall_score"] = round(max(0, min(10, float(result["overall_score"]))), 1)
 
-        # Fix 4: Defensive green flag population if empty
+        # Defensive green flag population if empty
         if not result.get("green_flags"):
             green_flags = []
             if finance_result and finance_result.get("health_score", 0) >= 7:
                 green_flags.append(f"Strong financial health: {finance_result['health_score']}/10")
             if dev_result and dev_result.get("eng_score", 0) >= 7:
                 green_flags.append(f"Strong engineering reputation: {dev_result['eng_score']}/10")
+            if mca_result and mca_result.get("status") == "ACTIVE":
+                green_flags.append(f"Verified Active MCA/RoC Entity: {mca_result.get('registered_state', 'India')}")
             
             result["green_flags"] = green_flags if green_flags else ["No exceptional positive signals detected"]
 
@@ -120,20 +125,23 @@ async def run_synthesiser(company: str, legal_result: dict | None,
 
     except json.JSONDecodeError as e:
         logger.error(f"Synthesiser: JSON parse error: {e}")
-        return _fallback_report(company, legal_result, finance_result, dev_result)
+        return _fallback_report(company, legal_result, finance_result, dev_result, mca_result)
     except Exception as e:
         logger.error(f"Synthesiser failed: {e}")
-        return _fallback_report(company, legal_result, finance_result, dev_result)
+        return _fallback_report(company, legal_result, finance_result, dev_result, mca_result)
 
 
 def _fallback_report(company: str, legal_result: dict | None,
-                     finance_result: dict | None, dev_result: dict | None) -> dict:
+                     finance_result: dict | None, dev_result: dict | None,
+                     mca_result: dict | None = None) -> dict:
     """Generate a basic report from raw agent data when synthesis fails."""
     scores = []
     if finance_result and finance_result.get("health_score"):
         scores.append(finance_result["health_score"])
     if dev_result and dev_result.get("eng_score"):
         scores.append(dev_result["eng_score"])
+    if mca_result and mca_result.get("compliance_status", {}).get("mca_health_score"):
+        scores.append(mca_result["compliance_status"]["mca_health_score"])
 
     avg_score = round(sum(scores) / len(scores), 1) if scores else 5.0
 
@@ -146,7 +154,8 @@ def _fallback_report(company: str, legal_result: dict | None,
         "legal_summary": {"risk_level": legal_result.get("risk_level", "N/A") if legal_result else "N/A", "top_concerns": legal_result.get("red_flags", []) if legal_result else []},
         "financial_summary": {"health_score": finance_result.get("health_score", 5) if finance_result else 5, "key_signals": finance_result.get("signals", []) if finance_result else []},
         "engineering_summary": {"eng_score": dev_result.get("eng_score", 0) if dev_result else 0, "highlights": dev_result.get("highlights", []) if dev_result else []},
+        "mca_summary": mca_result,
         "red_flags": (legal_result or {}).get("red_flags", []),
-        "green_flags": [],
+        "green_flags": ["Verified active corporate existence"] if mca_result else [],
         "generated_at": datetime.utcnow().isoformat() + "Z",
     }

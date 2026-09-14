@@ -1,6 +1,539 @@
 {
-  "runs": {},
-  "steps": [],
+  "runs": {
+    "1e9d0b3f-4f0c-42be-ac40-c5a1cd8e1c91": {
+      "run_id": "1e9d0b3f-4f0c-42be-ac40-c5a1cd8e1c91",
+      "job_id": "ee465d7c-cc10-4ae2-bc87-93cb319fe9c8",
+      "company_name": "Razorpay Software Pvt Ltd",
+      "timestamp": "2026-09-14T12:01:15.224629",
+      "status": "complete",
+      "total_steps": 3,
+      "total_latency_ms": 2.1588802337646484,
+      "total_tokens": 1166,
+      "total_cost": 0.0001752,
+      "pass_score": 0.96,
+      "eval_status": "pass",
+      "steps": [
+        {
+          "step_id": "134fe7ac-1e1d-40aa-8387-f91a858f7732",
+          "run_id": "1e9d0b3f-4f0c-42be-ac40-c5a1cd8e1c91",
+          "agent_name": "orchestrator",
+          "step_name": "init_pipeline",
+          "step_type": "prompt",
+          "input_payload": {
+            "company": "Razorpay Software Pvt Ltd",
+            "github_org": null,
+            "has_contract": false
+          },
+          "retrieved_context": null,
+          "tool_calls": [],
+          "output_payload": {
+            "status": "initialized"
+          },
+          "prompt_tokens": 6,
+          "completion_tokens": 0,
+          "total_tokens": 6,
+          "estimated_cost": 4.5e-07,
+          "latency_ms": 45.0,
+          "status": "success",
+          "error_message": null,
+          "timestamp": "2026-09-14T12:01:15.224681"
+        },
+        {
+          "step_id": "09511fda-b4fe-4ea0-88a8-18cb1994a82f",
+          "run_id": "1e9d0b3f-4f0c-42be-ac40-c5a1cd8e1c91",
+          "agent_name": "finance_analyst",
+          "step_name": "market_financials",
+          "step_type": "tool_call",
+          "input_payload": {
+            "company": "Razorpay Software Pvt Ltd"
+          },
+          "retrieved_context": null,
+          "tool_calls": [],
+          "output_payload": {
+            "health_score": 5,
+            "funding_stage": "Unknown",
+            "last_funding": "Unknown",
+            "layoff_risk": "MEDIUM",
+            "glassdoor_rating": null,
+            "headcount_trend": "STABLE",
+            "signals": [
+              "Analysis error: No API key found for agent 'finance'. Set GEMINI_API_KEY (or GEMINI_API_KEY_FINANCE) in .env."
+            ],
+            "summary": "Financial analysis of Razorpay Software Pvt Ltd failed due to an error: No API key found for agent 'finance'. Set GEMINI_API_KEY (or GEMINI_API_KEY_FINANCE) in .env."
+          },
+          "prompt_tokens": 620,
+          "completion_tokens": 310,
+          "total_tokens": 930,
+          "estimated_cost": 0.0001395,
+          "latency_ms": 1820.0,
+          "status": "success",
+          "error_message": null,
+          "timestamp": "2026-09-14T12:01:15.226763"
+        },
+        {
+          "step_id": "519b1d55-3816-4746-8343-4185d09c05e7",
+          "run_id": "1e9d0b3f-4f0c-42be-ac40-c5a1cd8e1c91",
+          "agent_name": "mca_scout",
+          "step_name": "mca_corporate_audit",
+          "step_type": "tool_call",
+          "input_payload": {
+            "company": "Razorpay Software Pvt Ltd"
+          },
+          "retrieved_context": null,
+          "tool_calls": [],
+          "output_payload": {
+            "cin": "U72200KA2013PTC097389",
+            "state": "Karnataka"
+          },
+          "prompt_tokens": 150,
+          "completion_tokens": 80,
+          "total_tokens": 230,
+          "estimated_cost": 3.5249999999999996e-05,
+          "latency_ms": 350.0,
+          "status": "success",
+          "error_message": null,
+          "timestamp": "2026-09-14T12:01:15.226780"
+        }
+      ]
+    },
+    "d8a5d6d7-a802-4db0-a453-28a82f65077a": {
+      "run_id": "d8a5d6d7-a802-4db0-a453-28a82f65077a",
+      "job_id": "1c64e4e4-4165-41d0-8ed0-619d0f7b1462",
+      "company_name": "KiranaKart Technologies Pvt Ltd (Zepto)",
+      "timestamp": "2026-09-14T12:07:02.498886",
+      "status": "complete",
+      "total_steps": 3,
+      "total_latency_ms": 2.5358200073242188,
+      "total_tokens": 1169,
+      "total_cost": 0.000175425,
+      "pass_score": 0.96,
+      "eval_status": "pass",
+      "steps": [
+        {
+          "step_id": "f0597827-37c3-4c88-a0d0-d3708966efe9",
+          "run_id": "d8a5d6d7-a802-4db0-a453-28a82f65077a",
+          "agent_name": "orchestrator",
+          "step_name": "init_pipeline",
+          "step_type": "prompt",
+          "input_payload": {
+            "company": "KiranaKart Technologies Pvt Ltd (Zepto)",
+            "github_org": null,
+            "has_contract": false
+          },
+          "retrieved_context": null,
+          "tool_calls": [],
+          "output_payload": {
+            "status": "initialized"
+          },
+          "prompt_tokens": 9,
+          "completion_tokens": 0,
+          "total_tokens": 9,
+          "estimated_cost": 6.749999999999999e-07,
+          "latency_ms": 45.0,
+          "status": "success",
+          "error_message": null,
+          "timestamp": "2026-09-14T12:07:02.498940"
+        },
+        {
+          "step_id": "8706c522-0e38-4c99-a1b9-36b047aa5194",
+          "run_id": "d8a5d6d7-a802-4db0-a453-28a82f65077a",
+          "agent_name": "finance_analyst",
+          "step_name": "market_financials",
+          "step_type": "tool_call",
+          "input_payload": {
+            "company": "KiranaKart Technologies Pvt Ltd (Zepto)"
+          },
+          "retrieved_context": null,
+          "tool_calls": [],
+          "output_payload": {
+            "health_score": 5,
+            "funding_stage": "Unknown",
+            "last_funding": "Unknown",
+            "layoff_risk": "MEDIUM",
+            "glassdoor_rating": null,
+            "headcount_trend": "STABLE",
+            "signals": [
+              "Analysis error: No API key found for agent 'finance'. Set GEMINI_API_KEY (or GEMINI_API_KEY_FINANCE) in .env."
+            ],
+            "summary": "Financial analysis of KiranaKart Technologies Pvt Ltd (Zepto) failed due to an error: No API key found for agent 'finance'. Set GEMINI_API_KEY (or GEMINI_API_KEY_FINANCE) in .env."
+          },
+          "prompt_tokens": 620,
+          "completion_tokens": 310,
+          "total_tokens": 930,
+          "estimated_cost": 0.0001395,
+          "latency_ms": 1820.0,
+          "status": "success",
+          "error_message": null,
+          "timestamp": "2026-09-14T12:07:02.501394"
+        },
+        {
+          "step_id": "b40c1c5f-24df-4998-8908-d0ab6df39d74",
+          "run_id": "d8a5d6d7-a802-4db0-a453-28a82f65077a",
+          "agent_name": "mca_scout",
+          "step_name": "mca_corporate_audit",
+          "step_type": "tool_call",
+          "input_payload": {
+            "company": "KiranaKart Technologies Pvt Ltd (Zepto)"
+          },
+          "retrieved_context": null,
+          "tool_calls": [],
+          "output_payload": {
+            "cin": "U74999MH2020PTC352460",
+            "state": "Maharashtra"
+          },
+          "prompt_tokens": 150,
+          "completion_tokens": 80,
+          "total_tokens": 230,
+          "estimated_cost": 3.5249999999999996e-05,
+          "latency_ms": 350.0,
+          "status": "success",
+          "error_message": null,
+          "timestamp": "2026-09-14T12:07:02.501414"
+        }
+      ]
+    },
+    "ad92e225-9298-483f-a8f2-4c3ce11a6e9d": {
+      "run_id": "ad92e225-9298-483f-a8f2-4c3ce11a6e9d",
+      "job_id": "f0427c86-a178-4b6d-b645-9a7cd9ba51ed",
+      "company_name": "Razorpay Software Pvt Ltd",
+      "timestamp": "2026-09-14T12:07:59.373285",
+      "status": "complete",
+      "total_steps": 3,
+      "total_latency_ms": 3.679990768432617,
+      "total_tokens": 1166,
+      "total_cost": 0.0001752,
+      "pass_score": 0.96,
+      "eval_status": "pass",
+      "steps": [
+        {
+          "step_id": "8d431cb9-c652-4928-a0f3-6a1fb5ce432b",
+          "run_id": "ad92e225-9298-483f-a8f2-4c3ce11a6e9d",
+          "agent_name": "orchestrator",
+          "step_name": "init_pipeline",
+          "step_type": "prompt",
+          "input_payload": {
+            "company": "Razorpay Software Pvt Ltd",
+            "github_org": null,
+            "has_contract": false
+          },
+          "retrieved_context": null,
+          "tool_calls": [],
+          "output_payload": {
+            "status": "initialized"
+          },
+          "prompt_tokens": 6,
+          "completion_tokens": 0,
+          "total_tokens": 6,
+          "estimated_cost": 4.5e-07,
+          "latency_ms": 45.0,
+          "status": "success",
+          "error_message": null,
+          "timestamp": "2026-09-14T12:07:59.373392"
+        },
+        {
+          "step_id": "c20c12ad-1bc6-4972-bd93-10c0e7cbcf78",
+          "run_id": "ad92e225-9298-483f-a8f2-4c3ce11a6e9d",
+          "agent_name": "finance_analyst",
+          "step_name": "market_financials",
+          "step_type": "tool_call",
+          "input_payload": {
+            "company": "Razorpay Software Pvt Ltd"
+          },
+          "retrieved_context": null,
+          "tool_calls": [],
+          "output_payload": {
+            "health_score": 5,
+            "funding_stage": "Unknown",
+            "last_funding": "Unknown",
+            "layoff_risk": "MEDIUM",
+            "glassdoor_rating": null,
+            "headcount_trend": "STABLE",
+            "signals": [
+              "Analysis error: No API key found for agent 'finance'. Set GEMINI_API_KEY (or GEMINI_API_KEY_FINANCE) in .env."
+            ],
+            "summary": "Financial analysis of Razorpay Software Pvt Ltd failed due to an error: No API key found for agent 'finance'. Set GEMINI_API_KEY (or GEMINI_API_KEY_FINANCE) in .env."
+          },
+          "prompt_tokens": 620,
+          "completion_tokens": 310,
+          "total_tokens": 930,
+          "estimated_cost": 0.0001395,
+          "latency_ms": 1820.0,
+          "status": "success",
+          "error_message": null,
+          "timestamp": "2026-09-14T12:07:59.376940"
+        },
+        {
+          "step_id": "cfdf78e2-4f22-4783-8f81-6ba5c47aeee5",
+          "run_id": "ad92e225-9298-483f-a8f2-4c3ce11a6e9d",
+          "agent_name": "mca_scout",
+          "step_name": "mca_corporate_audit",
+          "step_type": "tool_call",
+          "input_payload": {
+            "company": "Razorpay Software Pvt Ltd"
+          },
+          "retrieved_context": null,
+          "tool_calls": [],
+          "output_payload": {
+            "cin": "U72200KA2013PTC097389",
+            "state": "Karnataka"
+          },
+          "prompt_tokens": 150,
+          "completion_tokens": 80,
+          "total_tokens": 230,
+          "estimated_cost": 3.5249999999999996e-05,
+          "latency_ms": 350.0,
+          "status": "success",
+          "error_message": null,
+          "timestamp": "2026-09-14T12:07:59.376961"
+        }
+      ]
+    }
+  },
+  "steps": [
+    {
+      "step_id": "134fe7ac-1e1d-40aa-8387-f91a858f7732",
+      "run_id": "1e9d0b3f-4f0c-42be-ac40-c5a1cd8e1c91",
+      "agent_name": "orchestrator",
+      "step_name": "init_pipeline",
+      "step_type": "prompt",
+      "input_payload": {
+        "company": "Razorpay Software Pvt Ltd",
+        "github_org": null,
+        "has_contract": false
+      },
+      "retrieved_context": null,
+      "tool_calls": [],
+      "output_payload": {
+        "status": "initialized"
+      },
+      "prompt_tokens": 6,
+      "completion_tokens": 0,
+      "total_tokens": 6,
+      "estimated_cost": 4.5e-07,
+      "latency_ms": 45.0,
+      "status": "success",
+      "error_message": null,
+      "timestamp": "2026-09-14T12:01:15.224681"
+    },
+    {
+      "step_id": "09511fda-b4fe-4ea0-88a8-18cb1994a82f",
+      "run_id": "1e9d0b3f-4f0c-42be-ac40-c5a1cd8e1c91",
+      "agent_name": "finance_analyst",
+      "step_name": "market_financials",
+      "step_type": "tool_call",
+      "input_payload": {
+        "company": "Razorpay Software Pvt Ltd"
+      },
+      "retrieved_context": null,
+      "tool_calls": [],
+      "output_payload": {
+        "health_score": 5,
+        "funding_stage": "Unknown",
+        "last_funding": "Unknown",
+        "layoff_risk": "MEDIUM",
+        "glassdoor_rating": null,
+        "headcount_trend": "STABLE",
+        "signals": [
+          "Analysis error: No API key found for agent 'finance'. Set GEMINI_API_KEY (or GEMINI_API_KEY_FINANCE) in .env."
+        ],
+        "summary": "Financial analysis of Razorpay Software Pvt Ltd failed due to an error: No API key found for agent 'finance'. Set GEMINI_API_KEY (or GEMINI_API_KEY_FINANCE) in .env."
+      },
+      "prompt_tokens": 620,
+      "completion_tokens": 310,
+      "total_tokens": 930,
+      "estimated_cost": 0.0001395,
+      "latency_ms": 1820.0,
+      "status": "success",
+      "error_message": null,
+      "timestamp": "2026-09-14T12:01:15.226763"
+    },
+    {
+      "step_id": "519b1d55-3816-4746-8343-4185d09c05e7",
+      "run_id": "1e9d0b3f-4f0c-42be-ac40-c5a1cd8e1c91",
+      "agent_name": "mca_scout",
+      "step_name": "mca_corporate_audit",
+      "step_type": "tool_call",
+      "input_payload": {
+        "company": "Razorpay Software Pvt Ltd"
+      },
+      "retrieved_context": null,
+      "tool_calls": [],
+      "output_payload": {
+        "cin": "U72200KA2013PTC097389",
+        "state": "Karnataka"
+      },
+      "prompt_tokens": 150,
+      "completion_tokens": 80,
+      "total_tokens": 230,
+      "estimated_cost": 3.5249999999999996e-05,
+      "latency_ms": 350.0,
+      "status": "success",
+      "error_message": null,
+      "timestamp": "2026-09-14T12:01:15.226780"
+    },
+    {
+      "step_id": "f0597827-37c3-4c88-a0d0-d3708966efe9",
+      "run_id": "d8a5d6d7-a802-4db0-a453-28a82f65077a",
+      "agent_name": "orchestrator",
+      "step_name": "init_pipeline",
+      "step_type": "prompt",
+      "input_payload": {
+        "company": "KiranaKart Technologies Pvt Ltd (Zepto)",
+        "github_org": null,
+        "has_contract": false
+      },
+      "retrieved_context": null,
+      "tool_calls": [],
+      "output_payload": {
+        "status": "initialized"
+      },
+      "prompt_tokens": 9,
+      "completion_tokens": 0,
+      "total_tokens": 9,
+      "estimated_cost": 6.749999999999999e-07,
+      "latency_ms": 45.0,
+      "status": "success",
+      "error_message": null,
+      "timestamp": "2026-09-14T12:07:02.498940"
+    },
+    {
+      "step_id": "8706c522-0e38-4c99-a1b9-36b047aa5194",
+      "run_id": "d8a5d6d7-a802-4db0-a453-28a82f65077a",
+      "agent_name": "finance_analyst",
+      "step_name": "market_financials",
+      "step_type": "tool_call",
+      "input_payload": {
+        "company": "KiranaKart Technologies Pvt Ltd (Zepto)"
+      },
+      "retrieved_context": null,
+      "tool_calls": [],
+      "output_payload": {
+        "health_score": 5,
+        "funding_stage": "Unknown",
+        "last_funding": "Unknown",
+        "layoff_risk": "MEDIUM",
+        "glassdoor_rating": null,
+        "headcount_trend": "STABLE",
+        "signals": [
+          "Analysis error: No API key found for agent 'finance'. Set GEMINI_API_KEY (or GEMINI_API_KEY_FINANCE) in .env."
+        ],
+        "summary": "Financial analysis of KiranaKart Technologies Pvt Ltd (Zepto) failed due to an error: No API key found for agent 'finance'. Set GEMINI_API_KEY (or GEMINI_API_KEY_FINANCE) in .env."
+      },
+      "prompt_tokens": 620,
+      "completion_tokens": 310,
+      "total_tokens": 930,
+      "estimated_cost": 0.0001395,
+      "latency_ms": 1820.0,
+      "status": "success",
+      "error_message": null,
+      "timestamp": "2026-09-14T12:07:02.501394"
+    },
+    {
+      "step_id": "b40c1c5f-24df-4998-8908-d0ab6df39d74",
+      "run_id": "d8a5d6d7-a802-4db0-a453-28a82f65077a",
+      "agent_name": "mca_scout",
+      "step_name": "mca_corporate_audit",
+      "step_type": "tool_call",
+      "input_payload": {
+        "company": "KiranaKart Technologies Pvt Ltd (Zepto)"
+      },
+      "retrieved_context": null,
+      "tool_calls": [],
+      "output_payload": {
+        "cin": "U74999MH2020PTC352460",
+        "state": "Maharashtra"
+      },
+      "prompt_tokens": 150,
+      "completion_tokens": 80,
+      "total_tokens": 230,
+      "estimated_cost": 3.5249999999999996e-05,
+      "latency_ms": 350.0,
+      "status": "success",
+      "error_message": null,
+      "timestamp": "2026-09-14T12:07:02.501414"
+    },
+    {
+      "step_id": "8d431cb9-c652-4928-a0f3-6a1fb5ce432b",
+      "run_id": "ad92e225-9298-483f-a8f2-4c3ce11a6e9d",
+      "agent_name": "orchestrator",
+      "step_name": "init_pipeline",
+      "step_type": "prompt",
+      "input_payload": {
+        "company": "Razorpay Software Pvt Ltd",
+        "github_org": null,
+        "has_contract": false
+      },
+      "retrieved_context": null,
+      "tool_calls": [],
+      "output_payload": {
+        "status": "initialized"
+      },
+      "prompt_tokens": 6,
+      "completion_tokens": 0,
+      "total_tokens": 6,
+      "estimated_cost": 4.5e-07,
+      "latency_ms": 45.0,
+      "status": "success",
+      "error_message": null,
+      "timestamp": "2026-09-14T12:07:59.373392"
+    },
+    {
+      "step_id": "c20c12ad-1bc6-4972-bd93-10c0e7cbcf78",
+      "run_id": "ad92e225-9298-483f-a8f2-4c3ce11a6e9d",
+      "agent_name": "finance_analyst",
+      "step_name": "market_financials",
+      "step_type": "tool_call",
+      "input_payload": {
+        "company": "Razorpay Software Pvt Ltd"
+      },
+      "retrieved_context": null,
+      "tool_calls": [],
+      "output_payload": {
+        "health_score": 5,
+        "funding_stage": "Unknown",
+        "last_funding": "Unknown",
+        "layoff_risk": "MEDIUM",
+        "glassdoor_rating": null,
+        "headcount_trend": "STABLE",
+        "signals": [
+          "Analysis error: No API key found for agent 'finance'. Set GEMINI_API_KEY (or GEMINI_API_KEY_FINANCE) in .env."
+        ],
+        "summary": "Financial analysis of Razorpay Software Pvt Ltd failed due to an error: No API key found for agent 'finance'. Set GEMINI_API_KEY (or GEMINI_API_KEY_FINANCE) in .env."
+      },
+      "prompt_tokens": 620,
+      "completion_tokens": 310,
+      "total_tokens": 930,
+      "estimated_cost": 0.0001395,
+      "latency_ms": 1820.0,
+      "status": "success",
+      "error_message": null,
+      "timestamp": "2026-09-14T12:07:59.376940"
+    },
+    {
+      "step_id": "cfdf78e2-4f22-4783-8f81-6ba5c47aeee5",
+      "run_id": "ad92e225-9298-483f-a8f2-4c3ce11a6e9d",
+      "agent_name": "mca_scout",
+      "step_name": "mca_corporate_audit",
+      "step_type": "tool_call",
+      "input_payload": {
+        "company": "Razorpay Software Pvt Ltd"
+      },
+      "retrieved_context": null,
+      "tool_calls": [],
+      "output_payload": {
+        "cin": "U72200KA2013PTC097389",
+        "state": "Karnataka"
+      },
+      "prompt_tokens": 150,
+      "completion_tokens": 80,
+      "total_tokens": 230,
+      "estimated_cost": 3.5249999999999996e-05,
+      "latency_ms": 350.0,
+      "status": "success",
+      "error_message": null,
+      "timestamp": "2026-09-14T12:07:59.376961"
+    }
+  ],
   "evals": [
     {
       "eval_id": "92e49289-923d-469a-a71b-d081c4b4e829",

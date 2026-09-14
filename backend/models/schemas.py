@@ -48,6 +48,7 @@ class FinalReport(BaseModel):
     legal_summary: Optional[dict] = None
     financial_summary: Optional[dict] = None
     engineering_summary: Optional[dict] = None
+    mca_summary: Optional[dict] = None
     red_flags: list[str] = Field(default_factory=list)
     green_flags: list[str] = Field(default_factory=list)
     generated_at: str = Field(default_factory=lambda: datetime.utcnow().isoformat() + "Z")
@@ -71,6 +72,7 @@ class AgentStatuses(BaseModel):
     legal_scout: str = "pending"
     finance_analyst: str = "pending"
     dev_scout: str = "pending"
+    mca_scout: Optional[str] = "pending"
 
 
 class StatusResponse(BaseModel):

@@ -7,9 +7,10 @@ export interface AnalyzeResponse {
 }
 
 export interface AgentStatuses {
-  legal_scout: string;
-  finance_analyst: string;
-  dev_scout: string;
+  legal_scout?: string;
+  finance_analyst?: string;
+  dev_scout?: string;
+  mca_scout?: string;
 }
 
 export interface StatusResponse {
@@ -26,6 +27,7 @@ export interface FinalReport {
   legal_summary: { risk_level: string; top_concerns: string[] } | null;
   financial_summary: { health_score: number; key_signals: string[] } | null;
   engineering_summary: { eng_score: number; highlights: string[] } | null;
+  mca_summary?: any;
   red_flags: string[];
   green_flags: string[];
   generated_at: string;
@@ -48,14 +50,14 @@ export async function startAnalysis(
     if (githubOrg) formData.append("github_org", githubOrg);
     formData.append("contract_file", contractFile);
 
-    const res = await fetch(`${API_BASE}/api/analyze`, {
+    const res = await fetch(`${API_BASE}/api/v1/analyze`, {
       method: "POST",
       body: formData,
     });
     if (!res.ok) throw new Error(`Analysis failed: ${res.statusText}`);
     return res.json();
   } else {
-    const res = await fetch(`${API_BASE}/api/analyze/json`, {
+    const res = await fetch(`${API_BASE}/api/v1/analyze/json`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({

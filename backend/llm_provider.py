@@ -39,7 +39,10 @@ def get_llm(temperature=0.1, agent_name="general"):
 
     # ── Gemini path ───────────────────────────────────────────────────
     from langchain_google_genai import ChatGoogleGenerativeAI
-    from config import GEMINI_API_KEY, GEMINI_API_KEY_LEGAL, GEMINI_API_KEY_FINANCE, GEMINI_API_KEY_DEV
+    from config import (
+        GEMINI_API_KEY, GEMINI_API_KEY_LEGAL, GEMINI_API_KEY_FINANCE,
+        GEMINI_API_KEY_DEV, GEMINI_MODEL, GEMINI_MODEL_SYNTHESIS
+    )
 
     # Optional extra keys for synthesiser rotation (add to .env to increase quota headroom)
     GEMINI_API_KEY_5 = os.getenv("GEMINI_API_KEY_5")
@@ -75,9 +78,11 @@ def get_llm(temperature=0.1, agent_name="general"):
             f"Set GEMINI_API_KEY (or GEMINI_API_KEY_{agent_name.upper()}) in .env."
         )
 
-    logger.info(f"Using Gemini for agent '{agent_name}' (model: gemini-2.0-flash)")
+    # Target model: gemini-3.5-flash-lite for agents, gemini-3.5-flash for synthesiser
+    selected_model = GEMINI_MODEL_SYNTHESIS if agent_name == "synthesiser" else GEMINI_MODEL
+    logger.info(f"Using Gemini for agent '{agent_name}' (model: {selected_model})")
     return ChatGoogleGenerativeAI(
-        model="gemini-2.0-flash",
+        model=selected_model,
         google_api_key=key_to_use,
         temperature=temperature
     )

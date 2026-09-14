@@ -17,6 +17,7 @@ class AnalysisState(TypedDict):
     legal_result: Optional[dict]
     finance_result: Optional[dict]
     dev_result: Optional[dict]
+    mca_result: Optional[dict]
     final_report: Optional[dict]
 
     # Tracking

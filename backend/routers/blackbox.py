@@ -3,7 +3,7 @@ BlackBox FastAPI Router — Observability & Evals Endpoints
 Serves flight-recorder traces, evaluation results, system pass rates, and cost telemetry.
 """
 
-from fastapi import APIRouter, HTTPException, BackgroundTask
+from fastapi import APIRouter, HTTPException, BackgroundTasks
 from typing import Dict, Any, List, Optional
 from pydantic import BaseModel
 

@@ -3,7 +3,7 @@ CompanyLens — PDF Loader Tool
 Extracts text from PDF files using PyMuPDF and chunks for RAG.
 """
 
-import fitz  # PyMuPDF
+import pymupdf as fitz  # PyMuPDF
 import logging
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 

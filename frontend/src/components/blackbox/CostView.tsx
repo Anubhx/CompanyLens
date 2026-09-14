@@ -34,7 +34,7 @@ export const CostView: React.FC<CostViewProps> = ({ data }) => {
             ${data.total_cost.toFixed(2)}
           </div>
           <div className="text-[11px] text-[var(--color-bone-muted)] mt-1">
-            Gemini 2.0 Flash API usage across all 3 agents
+            Gemini 3.5 Flash / Flash-Lite API usage ($0 Cost Tier)
           </div>
         </div>
 
