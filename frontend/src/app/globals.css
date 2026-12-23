@@ -37,10 +37,10 @@
   --color-kraft: rgba(255, 255, 255, 0.64);
   --color-kraft-subtle: var(--border-subtle);
 
-  --font-serif: var(--font-playfair), "Playfair Display", Georgia, serif;
-  --font-sans: var(--font-outfit), "Outfit", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-display: "General Sans", var(--font-outfit), "Outfit", sans-serif;
-  --font-mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-sans: "Outfit", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: "General Sans", "Outfit", -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
 * {
