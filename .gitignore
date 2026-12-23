@@ -29,3 +29,5 @@ out/
 uploads/
 .vercel
 updates/
+.agents/
+skills-lock.json

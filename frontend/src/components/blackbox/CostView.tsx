@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { DollarSign, Clock, Layers, Zap } from "lucide-react";
+import { DollarSign, Clock, Zap } from "lucide-react";
 
 export interface AgentCostMetric {
   agent_name: string;
@@ -22,74 +22,89 @@ interface CostViewProps {
 }
 
 export const CostView: React.FC<CostViewProps> = ({ data }) => {
+  const maxCost = Math.max(
+    ...data.per_agent.map((a) => a.cost),
+    0.01
+  );
+
   return (
-    <div className="space-y-6 font-mono">
-      {/* Top Metrics Cards */}
+    <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="binder-card p-4 border-[var(--color-kraft-subtle)] bg-[var(--color-ink-card)]">
-          <div className="flex items-center gap-2 text-xs text-[var(--color-bone-muted)] mb-1">
-            <DollarSign size={14} className="text-[var(--color-telemetry)]" /> TOTAL CUMULATIVE COST
+        <div className="loop-card p-5">
+          <div className="flex items-center gap-2 text-xs font-mono uppercase text-white/60 mb-1.5">
+            <DollarSign size={14} className="text-[#39FF14]" aria-hidden="true" />
+            Total Cumulative Cost
           </div>
-          <div className="text-2xl font-bold text-[var(--color-telemetry)]">
+          <div className="text-2xl font-mono font-semibold text-[#39FF14]">
             ${data.total_cost.toFixed(2)}
           </div>
-          <div className="text-[11px] text-[var(--color-bone-muted)] mt-1">
-            Gemini 2.0 Flash API usage across all 3 agents
+          <div className="text-xs text-white/55 mt-1">
+            Gemini API usage across all 3 agents
           </div>
         </div>
 
-        <div className="binder-card p-4 border-[var(--color-kraft-subtle)] bg-[var(--color-ink-card)]">
-          <div className="flex items-center gap-2 text-xs text-[var(--color-bone-muted)] mb-1">
-            <Zap size={14} className="text-[var(--color-verdigris)]" /> AVG COST / DUE-DILIGENCE QUERY
+        <div className="loop-card p-5">
+          <div className="flex items-center gap-2 text-xs font-mono uppercase text-white/60 mb-1.5">
+            <Zap size={14} className="text-[#39FF14]" aria-hidden="true" />
+            Avg Cost / Audit
           </div>
-          <div className="text-2xl font-bold text-[var(--color-verdigris)]">
+          <div className="text-2xl font-mono font-semibold text-white">
             ${data.avg_cost_per_query.toFixed(3)}
           </div>
-          <div className="text-[11px] text-[var(--color-bone-muted)] mt-1">
-            Target discipline &lt; $0.05 per company audit
+          <div className="text-xs text-white/55 mt-1">
+            Target budget under $0.05 per company audit
           </div>
         </div>
 
-        <div className="binder-card p-4 border-[var(--color-kraft-subtle)] bg-[var(--color-ink-card)]">
-          <div className="flex items-center gap-2 text-xs text-[var(--color-bone-muted)] mb-1">
-            <Clock size={14} className="text-[var(--color-kraft)]" /> MEAN EXECUTION LATENCY
+        <div className="loop-card p-5">
+          <div className="flex items-center gap-2 text-xs font-mono uppercase text-white/60 mb-1.5">
+            <Clock size={14} className="text-white/75" aria-hidden="true" />
+            Mean Execution Latency
           </div>
-          <div className="text-2xl font-bold text-[var(--color-bone)]">
+          <div className="text-2xl font-mono font-semibold text-white">
             2.1s
           </div>
-          <div className="text-[11px] text-[var(--color-bone-muted)] mt-1">
-            Non-blocking async telemetry overhead = 0.0ms
+          <div className="text-xs text-white/55 mt-1">
+            Non-blocking async telemetry capture
           </div>
         </div>
       </div>
 
-      {/* Per Agent Breakdown */}
-      <div className="binder-card p-5 border-[var(--color-kraft-subtle)] bg-[var(--color-ink-card)]">
-        <h3 className="font-display font-bold text-base text-[var(--color-bone)] mb-4 uppercase">
-          PER-AGENT COST & TOKEN CONSUMPTION
+      <div className="loop-card p-5 sm:p-6">
+        <h3 className="font-serif-display text-xl font-normal text-white mb-5">
+          Per-Agent Cost and Token Consumption
         </h3>
         <div className="space-y-4">
-          {data.per_agent.map((agent) => (
-            <div key={agent.agent_name} className="p-4 rounded bg-[var(--color-ink)] border border-[var(--color-kraft-subtle)] space-y-2">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-bold text-[var(--color-telemetry)]">{agent.agent_name}</span>
-                <span className="text-[var(--color-bone)] font-bold">${agent.cost.toFixed(2)}</span>
-              </div>
+          {data.per_agent.map((agent) => {
+            const pct = Math.min(100, (agent.cost / maxCost) * 100);
+            return (
+              <div
+                key={agent.agent_name}
+                className="p-4 rounded-xl bg-black border border-white/12 space-y-2.5"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                  <span className="font-general font-medium text-white">
+                    {agent.agent_name}
+                  </span>
+                  <span className="font-mono font-semibold text-[#39FF14]">
+                    ${agent.cost.toFixed(2)}
+                  </span>
+                </div>
 
-              {/* Cost bar representation */}
-              <div className="w-full h-2 rounded bg-[var(--color-ink-card)] overflow-hidden">
-                <div 
-                  className="h-full bg-[var(--color-telemetry)] rounded"
-                  style={{ width: `${Math.min(100, (agent.cost / 1.0) * 100)}%` }}
-                />
-              </div>
+                <div className="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+                  <div
+                    className="h-full bg-[#39FF14] rounded-full transition-all duration-700"
+                    style={{ width: `${pct}%` }}
+                  />
+                </div>
 
-              <div className="flex justify-between text-[11px] text-[var(--color-bone-muted)] pt-1">
-                <span>{agent.tokens.toLocaleString()} tokens processed</span>
-                <span>Avg Latency: {agent.avg_latency_s.toFixed(1)}s</span>
+                <div className="flex flex-wrap justify-between gap-2 text-xs font-mono text-white/60 pt-0.5">
+                  <span>{agent.tokens.toLocaleString()} tokens processed</span>
+                  <span>Avg latency: {agent.avg_latency_s.toFixed(1)}s</span>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </div>
