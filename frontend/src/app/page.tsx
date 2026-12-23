@@ -1,16 +1,27 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import React, { useState, useEffect, useRef } from "react";
+import { motion } from "framer-motion";
+import { Shield, Terminal } from "lucide-react";
 import { CockpitStrip } from "@/components/blackbox/CockpitStrip";
 import { TraceTape, RunTraceData } from "@/components/blackbox/TraceTape";
 import { DashboardTabs, TabType } from "@/components/blackbox/DashboardTabs";
 import { EvalTable, EvalResultData } from "@/components/blackbox/EvalTable";
-import { CostView } from "@/components/blackbox/CostView";
+import { CostView, type CostViewData } from "@/components/blackbox/CostView";
 import AnalysisForm from "@/components/AnalysisForm";
 import AgentStatus from "@/components/AgentStatus";
 import ReportView from "@/components/ReportView";
-import { Terminal, Shield, Activity, Sparkles, Layers } from "lucide-react";
+import { WordReveal } from "@/components/loopstack/RevealText";
+import { AmbientField } from "@/components/loopstack/AmbientField";
+import { SiteFooter } from "@/components/loopstack/SiteFooter";
+import { SAMPLE_COMPANIES, type SampleCompany } from "@/lib/sampleData";
+import {
+  buildDemoTrace,
+  SAMPLE_EVALS,
+  SAMPLE_TRACES,
+  sampleToReport,
+  type ExtendedReport,
+} from "@/lib/demoTelemetry";
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState<TabType>("companylens");
@@ -18,42 +29,75 @@ export default function Home() {
   // CompanyLens analysis state
   const [jobId, setJobId] = useState<string | null>(null);
   const [status, setStatus] = useState<string>("idle");
-  const [agents, setAgents] = useState<{ legal_scout: string; finance_analyst: string; dev_scout: string }>({
+  const [activeCompany, setActiveCompany] = useState<string>("Target Company");
+  const [isDemoRun, setIsDemoRun] = useState<boolean>(false);
+  const [demoLogs, setDemoLogs] = useState<SampleCompany["sampleLogs"]>([]);
+  const [agents, setAgents] = useState<{
+    legal_scout: string;
+    finance_analyst: string;
+    dev_scout: string;
+  }>({
     legal_scout: "pending",
     finance_analyst: "pending",
     dev_scout: "pending",
   });
-  const [report, setReport] = useState<any>(null);
+  const [report, setReport] = useState<ExtendedReport | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const demoTimersRef = useRef<number[]>([]);
 
-  // BlackBox telemetry state
-  const [overviewData, setOverviewData] = useState<any>({
+  // BlackBox telemetry state (seeded with sample traces/evals when offline)
+  const [overviewData, setOverviewData] = useState<{
+    pass_rate: number;
+    avg_cost: number;
+    p95_latency_s: number;
+    active_agents: number;
+  }>({
     pass_rate: 94.2,
     avg_cost: 0.031,
     p95_latency_s: 2.4,
     active_agents: 3,
   });
-  const [runs, setRuns] = useState<RunTraceData[]>([]);
-  const [selectedRun, setSelectedRun] = useState<RunTraceData | null>(null);
-  const [evals, setEvals] = useState<EvalResultData[]>([]);
+  const [runs, setRuns] = useState<RunTraceData[]>(SAMPLE_TRACES);
+  const [selectedRun, setSelectedRun] = useState<RunTraceData | null>(
+    SAMPLE_TRACES[0] ?? null
+  );
+  const [evals, setEvals] = useState<EvalResultData[]>(SAMPLE_EVALS);
   const [isEvaluating, setIsEvaluating] = useState<boolean>(false);
-  const [costData, setCostData] = useState<any>({
+  const [costData, setCostData] = useState<CostViewData>({
     total_cost: 1.42,
     avg_cost_per_query: 0.031,
     per_agent: [
-      { agent_name: "Legal Scout (RAG)", cost: 0.68, tokens: 84500, avg_latency_s: 1.8 },
-      { agent_name: "Finance Analyst (Tavily)", cost: 0.46, tokens: 52100, avg_latency_s: 2.2 },
-      { agent_name: "Dev Scout (GitHub)", cost: 0.28, tokens: 31400, avg_latency_s: 0.9 },
+      {
+        agent_name: "Legal Scout (RAG)",
+        cost: 0.68,
+        tokens: 84500,
+        avg_latency_s: 1.8,
+      },
+      {
+        agent_name: "Finance Analyst (Tavily)",
+        cost: 0.46,
+        tokens: 52100,
+        avg_latency_s: 2.2,
+      },
+      {
+        agent_name: "Dev Scout (GitHub)",
+        cost: 0.28,
+        tokens: 31400,
+        avg_latency_s: 0.9,
+      },
     ],
-    daily_trend: []
+    daily_trend: [],
   });
 
-  const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
+  const BACKEND_URL =
+    process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
 
-  // Fetch initial telemetry
-  useEffect(() => {
-    fetchTelemetry();
-  }, []);
+  const clearDemoTimers = () => {
+    demoTimersRef.current.forEach((id) => window.clearTimeout(id));
+    demoTimersRef.current = [];
+  };
+
+  useEffect(() => () => clearDemoTimers(), []);
 
   const fetchTelemetry = async () => {
     try {
@@ -66,14 +110,19 @@ export default function Home() {
       const tracesRes = await fetch(`${BACKEND_URL}/api/blackbox/traces`);
       if (tracesRes.ok) {
         const traceList = await tracesRes.json();
-        setRuns(traceList);
-        if (traceList.length > 0) setSelectedRun(traceList[0]);
+        if (Array.isArray(traceList) && traceList.length > 0) {
+          setRuns(traceList);
+          setSelectedRun(traceList[0]);
+        }
       }
 
       const evalsRes = await fetch(`${BACKEND_URL}/api/blackbox/evals`);
       if (evalsRes.ok) {
         const evalData = await evalsRes.json();
-        setEvals(evalData.results || evalData);
+        const rows = evalData.results || evalData;
+        if (Array.isArray(rows) && rows.length > 0) {
+          setEvals(rows);
+        }
       }
 
       const costRes = await fetch(`${BACKEND_URL}/api/blackbox/cost`);
@@ -81,13 +130,80 @@ export default function Home() {
         const cData = await costRes.json();
         setCostData(cData);
       }
-    } catch (e) {
-      console.warn("Backend telemetry offline — using cached/local trace state:", e);
+    } catch {
+      // Offline / recruiter preview mode keeps sample telemetry populated
     }
   };
 
-  // Start CompanyLens Analysis
-  const handleStartAnalysis = async (company: string, githubOrg?: string, contractFile?: File) => {
+  useEffect(() => {
+    fetchTelemetry();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleRunDemo = (sample: SampleCompany) => {
+    clearDemoTimers();
+    setActiveTab("companylens");
+    setJobId(null);
+    setErrorMessage(null);
+    setReport(null);
+    setIsDemoRun(true);
+    setActiveCompany(sample.name);
+    setStatus("running");
+    setDemoLogs(sample.sampleLogs.slice(0, 2));
+    setAgents({
+      legal_scout: "running",
+      finance_analyst: "pending",
+      dev_scout: "pending",
+    });
+
+    const t1 = window.setTimeout(() => {
+      setDemoLogs(sample.sampleLogs.slice(0, 4));
+      setAgents({
+        legal_scout: "complete",
+        finance_analyst: "running",
+        dev_scout: "running",
+      });
+    }, 550);
+
+    const t2 = window.setTimeout(() => {
+      setDemoLogs(sample.sampleLogs.slice(0, 6));
+      setAgents({
+        legal_scout: "complete",
+        finance_analyst: "complete",
+        dev_scout: "running",
+      });
+    }, 1100);
+
+    const t3 = window.setTimeout(() => {
+      setDemoLogs(sample.sampleLogs);
+      setAgents({
+        legal_scout: "complete",
+        finance_analyst: "complete",
+        dev_scout: "complete",
+      });
+      setStatus("complete");
+      setReport(sampleToReport(sample));
+
+      const demoTrace = buildDemoTrace(sample);
+      setRuns((prev) => [
+        demoTrace,
+        ...prev.filter((r) => r.run_id !== demoTrace.run_id),
+      ]);
+      setSelectedRun(demoTrace);
+    }, 1650);
+
+    demoTimersRef.current = [t1, t2, t3];
+  };
+
+  const handleStartAnalysis = async (
+    company: string,
+    githubOrg?: string,
+    contractFile?: File
+  ) => {
+    clearDemoTimers();
+    setIsDemoRun(false);
+    setDemoLogs([]);
+    setActiveCompany(company);
     setStatus("started");
     setErrorMessage(null);
     setReport(null);
@@ -106,13 +222,16 @@ export default function Home() {
       if (!res.ok) throw new Error("Failed to start analysis job.");
       const data = await res.json();
       setJobId(data.job_id);
-    } catch (e: any) {
+    } catch (e: unknown) {
       setStatus("error");
-      setErrorMessage(e.message || "Could not connect to backend server.");
+      setErrorMessage(
+        e instanceof Error
+          ? `${e.message} Use a 1-click demo preset above to preview without a backend.`
+          : "Could not connect to backend server. Use a 1-click demo preset above to preview."
+      );
     }
   };
 
-  // Poll status when job active
   useEffect(() => {
     if (!jobId || status === "complete" || status === "error") return;
 
@@ -129,7 +248,7 @@ export default function Home() {
             if (reportRes.ok) {
               const rData = await reportRes.json();
               setReport(rData.report);
-              fetchTelemetry(); // Refresh traces after completion
+              fetchTelemetry();
             }
           }
         }
@@ -139,239 +258,363 @@ export default function Home() {
     }, 2000);
 
     return () => clearInterval(interval);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [jobId, status]);
 
-  // Run Evals trigger
   const handleRunEvals = async () => {
     setIsEvaluating(true);
     try {
-      const res = await fetch(`${BACKEND_URL}/api/blackbox/evals/run`, { method: "POST" });
+      const res = await fetch(`${BACKEND_URL}/api/blackbox/evals/run`, {
+        method: "POST",
+      });
       if (res.ok) {
         const data = await res.json();
         setEvals(data.results || []);
         fetchTelemetry();
+        return;
       }
-    } catch (e) {
-      console.error("Error running golden evals:", e);
+    } catch {
+      // Fallback simulated eval refresh when backend is offline
+      await new Promise((r) => setTimeout(r, 700));
+      setEvals(SAMPLE_EVALS);
     } finally {
       setIsEvaluating(false);
     }
   };
 
-  return (
-    <div className="max-w-[1440px] mx-auto px-6 py-6 font-body min-h-[calc(100vh-2rem)] flex flex-col">
-      {/* Top Cockpit Header */}
-      <header className="mb-6 flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[var(--color-kraft-subtle)]">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-[var(--color-telemetry)] animate-pulse" />
-            <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--color-bone)]">
-              BLACKBOX <span className="text-[var(--color-telemetry)]">///</span> COMPANYLENS
-            </h1>
-          </div>
-          <p className="text-xs font-mono text-[var(--color-bone-muted)] mt-1">
-            Flight recorder telemetry &amp; evaluation harness for AI due-diligence agents.
-          </p>
-        </div>
+  const jumpToWorkspace = (tab?: TabType) => {
+    if (tab) setActiveTab(tab);
+    document.getElementById("workspace")?.scrollIntoView({ behavior: "smooth" });
+  };
 
-        <div className="flex items-center gap-3">
-          <span className="stamp-pass flex items-center gap-1.5">
-            <Shield size={12} /> AUDIT READY
-          </span>
-          <span className="font-mono text-xs text-[var(--color-bone-muted)] px-3 py-1 rounded bg-[var(--color-ink-card)] border border-[var(--color-kraft-subtle)]">
-            v1.0-STABLE
-          </span>
+  const triggerHeroDemo = () => {
+    const flagship = SAMPLE_COMPANIES.find((s) => s.id === "stripe") || SAMPLE_COMPANIES[0];
+    jumpToWorkspace("companylens");
+    handleRunDemo(flagship);
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col bg-black text-white">
+      {/* Top Minimal Header */}
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-black/80 backdrop-blur-md">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <span className="blinking-dot" aria-hidden="true" />
+            <span className="font-general text-base sm:text-lg font-medium tracking-tight text-white truncate">
+              CompanyLens
+            </span>
+            <span className="hidden sm:inline font-mono text-xs text-white/45">
+              / BlackBox
+            </span>
+          </div>
+
+          <nav
+            aria-label="Primary navigation"
+            className="hidden md:flex items-center gap-7 text-sm text-white/75"
+          >
+            <button
+              type="button"
+              onClick={() => jumpToWorkspace("companylens")}
+              className="hover:text-white transition-colors min-h-[44px] cursor-pointer"
+            >
+              Audit
+            </button>
+            <button
+              type="button"
+              onClick={() => jumpToWorkspace("traces")}
+              className="hover:text-white transition-colors min-h-[44px] cursor-pointer"
+            >
+              Traces
+            </button>
+            <button
+              type="button"
+              onClick={() => jumpToWorkspace("evals")}
+              className="hover:text-white transition-colors min-h-[44px] cursor-pointer"
+            >
+              Evals
+            </button>
+            <button
+              type="button"
+              onClick={() => jumpToWorkspace("cost")}
+              className="hover:text-white transition-colors min-h-[44px] cursor-pointer"
+            >
+              Cost
+            </button>
+          </nav>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={triggerHeroDemo}
+              className="min-h-[36px] px-3 rounded-full border border-white/20 text-xs font-mono text-white/90 hover:border-[#39FF14] hover:text-[#39FF14] transition-colors cursor-pointer sm:hidden whitespace-nowrap"
+            >
+              Demo Run
+            </button>
+            <span className="stamp-pass hidden sm:inline-flex items-center gap-1.5 whitespace-nowrap">
+              <Shield size={11} aria-hidden="true" />
+              No Login Needed
+            </span>
+          </div>
         </div>
       </header>
 
-      {/* Cockpit Instrument Telemetry Strip */}
-      <CockpitStrip
-        passRate={overviewData.pass_rate}
-        avgCost={overviewData.avg_cost}
-        p95Latency={overviewData.p95_latency_s}
-        activeAgents={overviewData.active_agents}
-      />
+      {/* Screen 1 — Loopstack-Inspired Editorial Hero */}
+      <section className="relative min-h-[calc(100svh-4rem)] flex flex-col items-center justify-center px-5 sm:px-8 py-14 overflow-hidden border-b border-white/10">
+        <AmbientField />
 
-      {/* Binder Tab Divider Navigation */}
-      <DashboardTabs activeTab={activeTab} onTabChange={setActiveTab} />
+        <div className="relative z-10 max-w-4xl mx-auto text-center flex flex-col items-center">
+          <p className="font-mono text-[11px] sm:text-xs uppercase tracking-[0.16em] text-white/65 mb-6">
+            Legal · Financial · Engineering Intelligence
+          </p>
 
-      {/* Tab Views Content */}
-      <div className="mt-2 flex-1 flex flex-col">
-        {/* VIEW 1: COMPANY LENS DUE-DILIGENCE ANALYZER */}
-        {activeTab === "companylens" && (
-          <motion.div 
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(12, minmax(0, 1fr))",
-              gap: "24px",
-              alignItems: "stretch",
-              width: "100%",
-              flex: 1,
-            }}
-          >
-            {/* Left Column (Form) */}
-            <div 
-              style={{ gridColumn: "span 5 / span 5", display: "flex", flexDirection: "column", height: "100%" }}
-              className="binder-card p-6 border-[var(--color-kraft-subtle)] bg-[var(--color-ink-card)] justify-between"
+          <WordReveal
+            lines={["Three agents audit every", "claim before you invest"]}
+            className="font-serif-display text-[2.25rem] sm:text-6xl lg:text-[4.25rem] font-normal tracking-[-0.02em] leading-[1.08] text-white mb-7"
+          />
+
+          <p className="text-base sm:text-lg text-white/70 max-w-xl leading-relaxed mb-9">
+            Run a live due-diligence pipeline with zero login, inspect every
+            agent trace, and review golden evaluations.
+          </p>
+
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto">
+            <button
+              type="button"
+              onClick={triggerHeroDemo}
+              className="loop-pill-btn w-full sm:w-auto"
+              data-cursor-expand
             >
-              <div>
-                <h2 className="font-display font-bold text-lg text-[var(--color-bone)] mb-1 uppercase tracking-wider">
-                  START COMPANY DUE DILIGENCE
-                </h2>
-                <p className="text-xs text-[var(--color-bone-muted)] font-mono mb-6 leading-relaxed">
-                  Inspect legal contract PDFs, finance metrics via Tavily, and engineering health via GitHub REST API.
-                </p>
+              <span className="btn-text">Watch Instant Demo</span>
+              <span className="blinking-dot" aria-hidden="true" />
+            </button>
 
-                <AnalysisForm onSubmit={handleStartAnalysis} isLoading={status === "running" || status === "started"} />
+            <button
+              type="button"
+              onClick={() => jumpToWorkspace("companylens")}
+              className="min-h-[48px] px-5 text-sm font-medium text-white/80 hover:text-[#39FF14] underline underline-offset-4 decoration-white/25 hover:decoration-[#39FF14] transition-colors cursor-pointer"
+            >
+              Run Custom Company
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* Screen 2 — Interactive CompanyLens + BlackBox Workspace */}
+      <section
+        id="workspace"
+        className="max-w-[1440px] w-full mx-auto px-4 sm:px-8 pt-10 sm:pt-16 flex-1 flex flex-col"
+      >
+        <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
+          <div>
+            <p className="font-mono text-xs uppercase tracking-[0.12em] text-[#39FF14]">
+              Flight Recorder &amp; Audit Console
+            </p>
+            <h2 className="font-serif-display text-2xl sm:text-3xl font-normal text-white mt-1">
+              Workspace
+            </h2>
+          </div>
+          <span className="font-mono text-xs text-white/55 px-3 py-1.5 rounded-full border border-white/12 bg-[#0a0b0a]">
+            v1.0-stable
+          </span>
+        </div>
+
+        <CockpitStrip
+          passRate={overviewData.pass_rate}
+          avgCost={overviewData.avg_cost}
+          p95Latency={overviewData.p95_latency_s}
+          activeAgents={overviewData.active_agents}
+        />
+
+        <DashboardTabs activeTab={activeTab} onTabChange={setActiveTab} />
+
+        <div className="flex-1 flex flex-col">
+          {activeTab === "companylens" && (
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.25 }}
+              className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch"
+            >
+              <div className="lg:col-span-5 loop-card p-5 sm:p-6 flex flex-col justify-between">
+                <div>
+                  <h3 className="font-serif-display text-2xl font-normal text-white mb-1.5">
+                    Start Company Audit
+                  </h3>
+                  <p className="text-xs font-mono text-white/60 mb-5 leading-relaxed">
+                    Try a 1-click recruiter demo below or enter any company to
+                    run the three LangGraph agents.
+                  </p>
+
+                  <AnalysisForm
+                    onSubmit={handleStartAnalysis}
+                    onRunDemo={handleRunDemo}
+                    isLoading={status === "running" || status === "started"}
+                  />
+                </div>
+
+                {errorMessage && (
+                  <div
+                    role="alert"
+                    className="mt-4 p-3.5 rounded-xl bg-[#ff6b6b]/10 border border-[#ff6b6b]/40 text-[#ff6b6b] font-mono text-xs"
+                  >
+                    {errorMessage}
+                  </div>
+                )}
               </div>
 
-              {errorMessage && (
-                <div className="mt-4 p-3 rounded bg-[rgba(178,58,46,0.15)] border border-[var(--color-redaction)] text-[var(--color-redaction)] font-mono text-xs">
-                  {errorMessage}
-                </div>
-              )}
-            </div>
+              <div className="lg:col-span-7 flex flex-col gap-6">
+                {(status === "running" ||
+                  status === "started" ||
+                  status === "complete") && (
+                  <AgentStatus
+                    statuses={agents}
+                    isRunning={status === "running" || status === "started"}
+                  />
+                )}
 
-            {/* Right Column (Status / Report / Terminal Empty State) */}
-            <div 
-              style={{ gridColumn: "span 7 / span 7", display: "flex", flexDirection: "column", height: "100%" }}
-              className="space-y-6"
-            >
-              {(status === "running" || status === "started" || status === "complete") && (
-                <AgentStatus statuses={agents} isRunning={status === "running" || status === "started"} />
-              )}
-
-              {report && (
-                <div className="binder-card p-6 border-[var(--color-kraft-subtle)] bg-[var(--color-ink-card)] flex-1">
-                  <ReportView report={report} />
-                </div>
-              )}
-
-              {!report && status === "idle" && (
-                <div 
-                  style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    textAlign: "center",
-                    height: "100%",
-                    minHeight: "100%",
-                    flex: 1,
-                    padding: "32px",
-                  }}
-                  className="binder-card border-dashed border-[var(--color-kraft-subtle)] bg-[var(--color-ink-card)]"
-                >
-                  <div className="p-4 rounded-full bg-[var(--color-ink)] w-fit mx-auto text-[var(--color-telemetry)] mb-4 border border-[var(--color-kraft-subtle)] shadow-inner">
-                    <Terminal size={32} />
+                {demoLogs.length > 0 && (
+                  <div className="loop-card p-4 sm:p-5 bg-black">
+                    <div className="flex items-center justify-between mb-2.5">
+                      <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#39FF14]">
+                        Live Execution Stream
+                      </span>
+                      <span className="font-mono text-[11px] text-white/50">
+                        {demoLogs.length} events
+                      </span>
+                    </div>
+                    <div className="space-y-1.5 font-mono text-xs max-h-44 overflow-y-auto">
+                      {demoLogs.map((log, i) => (
+                        <div
+                          key={`${log.timestamp}-${i}`}
+                          className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2.5 text-white/75"
+                        >
+                          <span className="text-white/40 shrink-0">
+                            {log.timestamp}
+                          </span>
+                          <span className="text-[#39FF14] shrink-0">
+                            [{log.agent}]
+                          </span>
+                          <span className="break-words">{log.message}</span>
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                  <h3 className="font-display font-bold text-lg text-[var(--color-bone)] uppercase tracking-wider">
-                    NO ACTIVE ANALYSIS RUN
-                  </h3>
-                  <p className="text-xs font-mono text-[var(--color-bone-muted)] max-w-md mx-auto mt-2 leading-relaxed">
-                    Enter a company name on the left to trigger the 3 instrumented LangGraph agents.
-                  </p>
-                </div>
-              )}
-            </div>
-          </motion.div>
-        )}
+                )}
 
-        {/* VIEW 2: OVERVIEW */}
-        {activeTab === "overview" && (
-          <motion.div 
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="space-y-6 flex-1"
-          >
-            <div className="binder-card p-6 border-[var(--color-kraft-subtle)] bg-[var(--color-ink-card)] h-full">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="font-display font-bold text-base text-[var(--color-bone)] uppercase">
-                  RECENT RUN FLIGHT RECORDER TAPES
+                {report && (
+                  <div className="loop-card p-5 sm:p-6 flex-1">
+                    <ReportView
+                      report={report}
+                      company={activeCompany}
+                      isDemo={isDemoRun}
+                    />
+                  </div>
+                )}
+
+                {!report && status === "idle" && (
+                  <div className="loop-card border-dashed p-6 sm:p-12 flex-1 flex flex-col items-center justify-center text-center min-h-[300px]">
+                    <div className="h-12 w-12 rounded-full bg-black border border-white/15 flex items-center justify-center text-[#39FF14] mb-4">
+                      <Terminal size={22} aria-hidden="true" />
+                    </div>
+                    <h3 className="font-serif-display text-2xl font-normal text-white">
+                      Awaiting Target Company
+                    </h3>
+                    <p className="text-sm text-white/65 max-w-md mx-auto mt-2 leading-relaxed">
+                      Pick a 1-click demo preset (Stripe, Razorpay, Zepto) or
+                      enter a company on the left to inspect a live audit.
+                    </p>
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          )}
+
+          {activeTab === "overview" && (
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.25 }}
+              className="loop-card p-5 sm:p-6"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <h3 className="font-serif-display text-xl font-normal text-white">
+                  Recent Flight-Recorder Tapes
                 </h3>
-                <span className="font-mono text-xs text-[var(--color-bone-muted)]">
-                  SPARKLINE DENSITY VIEW
+                <span className="font-mono text-xs text-white/55">
+                  Sparkline density view
                 </span>
               </div>
 
               <div className="space-y-3">
                 {runs.map((run) => (
-                  <TraceTape 
-                    key={run.run_id} 
-                    run={run} 
-                    density="sparkline" 
+                  <TraceTape
+                    key={run.run_id}
+                    run={run}
+                    density="sparkline"
                     onSelectRun={(id) => {
-                      const r = runs.find((item) => item.run_id === id);
-                      if (r) {
-                        setSelectedRun(r);
+                      const found = runs.find((item) => item.run_id === id);
+                      if (found) {
+                        setSelectedRun(found);
                         setActiveTab("traces");
                       }
                     }}
                   />
                 ))}
-
-                {runs.length === 0 && (
-                  <div className="p-6 text-center font-mono text-xs text-[var(--color-bone-muted)]">
-                    No run traces recorded yet. Run a company analysis to capture telemetry!
-                  </div>
-                )}
               </div>
-            </div>
-          </motion.div>
-        )}
+            </motion.div>
+          )}
 
-        {/* VIEW 3: TRACES */}
-        {activeTab === "traces" && (
-          <motion.div 
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="space-y-6 flex-1"
-          >
-            <div className="binder-card p-4 border-[var(--color-kraft-subtle)] bg-[var(--color-ink-card)] flex items-center justify-between">
-              <h2 className="font-display font-bold text-base text-[var(--color-bone)] uppercase">
-                TRACE EXPLORER — INTERACTIVE TAPE REPLAY
-              </h2>
-              <span className="font-mono text-xs text-[var(--color-telemetry)]">
-                CLICK ANY STEP MARKER TO EXPAND PAYLOAD
-              </span>
-            </div>
-
-            {selectedRun ? (
-              <TraceTape run={selectedRun} density="full" />
-            ) : runs.length > 0 ? (
-              <TraceTape run={runs[0]} density="full" />
-            ) : (
-              <div className="binder-card p-8 text-center font-mono text-xs text-[var(--color-bone-muted)]">
-                No active trace run available for detail view.
+          {activeTab === "traces" && (
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.25 }}
+              className="space-y-4"
+            >
+              <div className="loop-card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-2">
+                <h3 className="font-serif-display text-xl font-normal text-white">
+                  Trace Explorer
+                </h3>
+                <span className="font-mono text-xs text-[#39FF14]">
+                  Select any step marker to inspect payloads
+                </span>
               </div>
-            )}
-          </motion.div>
-        )}
 
-        {/* VIEW 4: EVALS */}
-        {activeTab === "evals" && (
-          <motion.div 
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="flex-1"
-          >
-            <EvalTable evals={evals} onTriggerEval={handleRunEvals} isEvaluating={isEvaluating} />
-          </motion.div>
-        )}
+              {selectedRun ? (
+                <TraceTape run={selectedRun} density="full" />
+              ) : runs.length > 0 ? (
+                <TraceTape run={runs[0]} density="full" />
+              ) : null}
+            </motion.div>
+          )}
 
-        {/* VIEW 5: COST */}
-        {activeTab === "cost" && (
-          <motion.div 
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="flex-1"
-          >
-            <CostView data={costData} />
-          </motion.div>
-        )}
-      </div>
+          {activeTab === "evals" && (
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.25 }}
+            >
+              <EvalTable
+                evals={evals}
+                onTriggerEval={handleRunEvals}
+                isEvaluating={isEvaluating}
+              />
+            </motion.div>
+          )}
+
+          {activeTab === "cost" && (
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.25 }}
+            >
+              <CostView data={costData} />
+            </motion.div>
+          )}
+        </div>
+      </section>
+
+      <SiteFooter onSelectSection={setActiveTab} />
     </div>
   );
 }

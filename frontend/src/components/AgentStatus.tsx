@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { Scale, TrendingUp, GitBranch, Check, X } from "lucide-react";
 
 interface AgentStatusProps {
   statuses: { legal_scout: string; finance_analyst: string; dev_scout: string };
@@ -11,82 +12,119 @@ const agentConfig = [
   {
     key: "legal_scout" as const,
     name: "Legal Scout",
-    icon: "📋",
-    description: "Contract risk & clause audit",
-    color: "var(--color-telemetry)",
+    icon: Scale,
+    description: "Contract clause & liability audit",
   },
   {
     key: "finance_analyst" as const,
     name: "Finance Analyst",
-    icon: "📊",
-    description: "Financial health & Tavily search",
-    color: "var(--color-kraft)",
+    icon: TrendingUp,
+    description: "Financial signals & market search",
   },
   {
     key: "dev_scout" as const,
     name: "Dev Scout",
-    icon: "💻",
-    description: "GitHub engineering reputation",
-    color: "var(--color-verdigris)",
+    icon: GitBranch,
+    description: "GitHub engineering velocity",
   },
 ];
 
 function getStatusInfo(status: string) {
   switch (status) {
     case "running":
-      return { label: "Running...", dotColor: "var(--color-telemetry)", pulse: true };
+      return {
+        label: "Running",
+        textColor: "text-[#39FF14]",
+        border: "border-[#39FF14]/45",
+        bg: "bg-[#39FF14]/10",
+        pulse: true,
+      };
     case "complete":
-      return { label: "Complete ✓", dotColor: "var(--color-verdigris)", pulse: false };
+      return {
+        label: "Complete",
+        textColor: "text-[#39FF14]",
+        border: "border-[#39FF14]/40",
+        bg: "bg-[#39FF14]/10",
+        pulse: false,
+      };
     case "skipped":
-      return { label: "Skipped", dotColor: "var(--color-bone-muted)", pulse: false };
+      return {
+        label: "Skipped",
+        textColor: "text-white/60",
+        border: "border-white/15",
+        bg: "bg-white/5",
+        pulse: false,
+      };
     case "error":
-      return { label: "Error ✗", dotColor: "var(--color-redaction)", pulse: false };
+      return {
+        label: "Error",
+        textColor: "text-[#ff6b6b]",
+        border: "border-[#ff6b6b]/40",
+        bg: "bg-[#ff6b6b]/10",
+        pulse: false,
+      };
     default:
-      return { label: "Pending", dotColor: "var(--color-bone-muted)", pulse: false };
+      return {
+        label: "Queued",
+        textColor: "text-white/65",
+        border: "border-white/15",
+        bg: "bg-white/5",
+        pulse: false,
+      };
   }
 }
 
 export default function AgentStatus({ statuses, isRunning }: AgentStatusProps) {
   return (
-    <div className="binder-card p-6 border-[var(--color-kraft-subtle)] bg-[var(--color-ink-card)] space-y-4">
-      <div className="flex items-center justify-between">
-        <h3 className="font-display font-bold text-sm text-[var(--color-bone)] uppercase tracking-wider">
-          AGENT PIPELINE ORCHESTRATION
+    <div className="loop-card p-5 sm:p-6 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="font-general text-sm font-medium uppercase tracking-[0.08em] text-white">
+          Agent Pipeline
         </h3>
-        <span className="font-mono text-xs text-[var(--color-telemetry)]">
-          {isRunning ? "PROCESSING PIPELINE..." : "PIPELINE COMPLETED"}
+        <span className="inline-flex items-center gap-2 font-mono text-xs text-[#39FF14]">
+          {isRunning && <span className="blinking-dot" aria-hidden="true" />}
+          {isRunning ? "Orchestrating agents" : "Pipeline complete"}
         </span>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
         {agentConfig.map((agent) => {
           const status = statuses[agent.key] || "pending";
           const info = getStatusInfo(status);
+          const Icon = agent.icon;
 
           return (
             <div
               key={agent.key}
-              className="p-4 rounded bg-[var(--color-ink)] border border-[var(--color-kraft-subtle)] flex flex-col items-center text-center space-y-2"
+              className="p-4 rounded-xl bg-black border border-white/12 flex flex-col items-start justify-between gap-3"
             >
-              <span className="text-2xl">{agent.icon}</span>
-              <span className="font-display font-bold text-sm text-[var(--color-bone)]">
-                {agent.name}
-              </span>
-              <span className="font-mono text-[11px] text-[var(--color-bone-muted)]">
+              <div className="flex items-center gap-2.5">
+                <span className="h-8 w-8 rounded-full bg-white/5 border border-white/15 flex items-center justify-center text-white/85">
+                  <Icon size={15} aria-hidden="true" />
+                </span>
+                <span className="font-general font-medium text-sm text-white">
+                  {agent.name}
+                </span>
+              </div>
+
+              <p className="text-xs text-white/65 leading-relaxed">
                 {agent.description}
-              </span>
+              </p>
 
               <div
-                className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-semibold"
-                style={{
-                  backgroundColor: "rgba(201, 178, 124, 0.1)",
-                  color: info.dotColor,
-                }}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-mono font-medium ${info.bg} ${info.border} ${info.textColor}`}
               >
-                <span
-                  className={info.pulse ? "w-2 h-2 rounded-full animate-ping" : "w-2 h-2 rounded-full"}
-                  style={{ backgroundColor: info.dotColor }}
-                />
+                {status === "complete" ? (
+                  <Check size={12} aria-hidden="true" />
+                ) : status === "error" ? (
+                  <X size={12} aria-hidden="true" />
+                ) : (
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full ${
+                      info.pulse ? "bg-[#39FF14] animate-ping" : "bg-current"
+                    }`}
+                  />
+                )}
                 {info.label}
               </div>
             </div>
