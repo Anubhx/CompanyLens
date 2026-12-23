@@ -2,7 +2,60 @@
 
 **Multi-Agent Due Diligence System & Reliability/Evaluation Layer**
 
-CompanyLens uses 3 AI agents to analyze a company's legal contracts, financial health, and engineering reputation in parallel—producing a structured due-diligence report in ~60 seconds. Instrumented and evaluated continuously by **BlackBox** (a non-blocking trace flight-recorder, golden dataset harness, and Gemini LLM-as-judge).
+CompanyLens uses 3 AI agents to analyze a company's legal contracts, financial health, and engineering reputation in parallel—producing a structured due-diligence report in ~60 seconds. Instrumented and evaluated continuously by **BlackBox** (a non-blocking trace flight-recorder, golden dataset runner, and Gemini LLM-as-judge).
+
+---
+
+## Demo
+
+<p align="center">
+  <em>Recorded with deterministic sample data (Stripe, Razorpay, Zepto — no login required). Every tile shows its live reveal, agent orchestration, and trace inspection motion.</em>
+</p>
+
+<table width="100%">
+  <tr>
+    <td width="54%" align="center" valign="top">
+      <img src="docs/media/bento/hero-reveal.gif" alt="CompanyLens editorial hero with masked word-by-word reveal" width="100%" />
+      <br />
+      <sub><strong>01 · Editorial Hero</strong> — Masked serif reveal, ambient ribbons &amp; 1-click demo CTA</sub>
+    </td>
+    <td width="46%" align="center" valign="top">
+      <img src="docs/media/bento/agent-pipeline.gif" alt="3-agent diligence pipeline and live execution log stream" width="100%" />
+      <br />
+      <sub><strong>02 · Agent Orchestration</strong> — Parallel Legal, Finance &amp; Dev Scout stream</sub>
+    </td>
+  </tr>
+</table>
+
+<table width="100%">
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <img src="docs/media/bento/report-synthesis.gif" alt="Synthesized Stripe due diligence report with 9.4 score ring" width="100%" />
+      <br />
+      <sub><strong>03 · Verified Report</strong> — Synthesized score ring, verdict &amp; agent breakdown</sub>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <img src="docs/media/bento/trace-explorer.gif" alt="BlackBox TraceTape step replay and JSON payload inspector" width="100%" />
+      <br />
+      <sub><strong>04 · Flight-Recorder Traces</strong> — Interactive <code>TraceTape</code> step payload inspector</sub>
+    </td>
+  </tr>
+</table>
+
+<table width="100%">
+  <tr>
+    <td width="52%" align="center" valign="top">
+      <img src="docs/media/bento/golden-evals.gif" alt="Golden dataset evaluations table and Gemini judge reasoning" width="100%" />
+      <br />
+      <sub><strong>05 · Golden Evaluations</strong> — Faithfulness, relevance &amp; completeness checks</sub>
+    </td>
+    <td width="48%" align="center" valign="top">
+      <img src="docs/media/bento/cost-telemetry.gif" alt="Per-agent cost and token latency telemetry" width="100%" />
+      <br />
+      <sub><strong>06 · Cost &amp; Latency</strong> — Per-agent token spend and latency tracking</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
@@ -48,11 +101,11 @@ User Query / Contract PDF → FastAPI → LangGraph Orchestrator
 
 ---
 
-## 🎨 Design System — "Undercarriage" Theme
+## 🎨 Design System
 
-- **Palette**: Warm dark palette (Ink `#171410`, Bone `#EDE6D3`, Telemetry Amber `#E8A33D`, Verdigris `#4C7A66`, Redaction Red `#B23A2E`, Kraft `#C9B27C`). **Strictly zero blue or violet tones.**
-- **Typography**: Space Grotesk (display labeling), Inter (body readability), IBM Plex Mono (timestamps, trace IDs, token counts).
-- **Signature UI**: Horizontal `TraceTape` flight recorder component supporting sparklines, run logs, and expandable step inspector.
+- **Palette**: Pure black stage (`#000000`), obsidian card surfaces (`#0A0B0A`), crisp white ink (`#FFFFFF`), and `#39FF14` neon-green status accent (with `#F5B731` warn and `#FF6B6B` error tokens tuned for WCAG 2.1 AA contrast).
+- **Typography**: `Playfair Display` (editorial headlines), `Outfit` (UI & pill controls), `General Sans` (display wordmark & labels), and `JetBrains Mono` (timestamps, trace IDs, token counts).
+- **Signature UI**: Masked word/letter blur reveals, fine-pointer custom cursor ring + glassmorphic pill, and horizontal `TraceTape` flight recorder supporting sparklines and expandable step payloads.
 
 ---
 
