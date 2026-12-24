@@ -6,6 +6,12 @@ CompanyLens uses 3 AI agents to analyze a company's legal contracts, financial h
 
 ---
 
+## Launch video
+
+[![CompanyLens launch video. Opens the portfolio page with the player.](docs/brag.jpg)](https://anubhx.runs-on.dev/#/works/companylens)
+
+Watch it on [my portfolio](https://anubhx.runs-on.dev/#/works/companylens) or download [docs/brag.mp4](docs/brag.mp4). About 20 seconds, with sound.
+
 ## ⚡ BlackBox Reliability & Evaluation System
 
 | Metric | Measured Value | Standard |
